@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AFL Footy Clicker - Elite Pro</title>
-    <link rel="stylesheet" href="styles.css">
+    <!-- Strict Link to Stylesheet -->
+    <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
-    <!-- Main Game Window Frame -->
     <div class="window-frame">
         
-        <!-- Screen 1: Welcome / Onboarding Screen -->
+        <!-- Screen 1: Welcome Layer -->
         <div class="screen visible" id="welcome-layer">
             <div class="badge">AFL Elite Series</div>
             <h1>Footy Clicker</h1>
@@ -19,7 +19,7 @@
             <button class="glass-btn primary-action-btn" id="btn-start">Get Started</button>
         </div>
 
-        <!-- Screen 2: Main Solo Arena Dashboard -->
+        <!-- Screen 2: Solo Arena Dashboard -->
         <div class="screen" id="game-layer">
             <div class="hud-panel">
                 <div class="meta-label">Total Goals Scored</div>
@@ -33,7 +33,6 @@
             </div>
 
             <div class="shop-panel">
-                <!-- Upgrade Item 1 -->
                 <button class="glass-btn shop-row" id="up-1" disabled>
                     <div class="row-meta">
                         <span class="row-title">Subbed Player (<span id="qty-1">0</span>)</span>
@@ -41,7 +40,6 @@
                     </div>
                     <span class="row-cost"><span id="cost-1">15</span> gls</span>
                 </button>
-                <!-- Upgrade Item 2 -->
                 <button class="glass-btn shop-row" id="up-2" disabled>
                     <div class="row-meta">
                         <span class="row-title">Midfield Coach (<span id="qty-2">0</span>)</span>
@@ -49,7 +47,6 @@
                     </div>
                     <span class="row-cost"><span id="cost-2">100</span> gls</span>
                 </button>
-                <!-- Upgrade Item 3 -->
                 <button class="glass-btn shop-row" id="up-3" disabled>
                     <div class="row-meta">
                         <span class="row-title">Brownlow Medalist (<span id="qty-3">0</span>)</span>
@@ -57,7 +54,6 @@
                     </div>
                     <span class="row-cost"><span id="cost-3">1100</span> gls</span>
                 </button>
-                <!-- Upgrade Item 4 -->
                 <button class="glass-btn shop-row" id="up-4" disabled>
                     <div class="row-meta">
                         <span class="row-title">Elite Academy (<span id="qty-4">0</span>)</span>
@@ -65,7 +61,6 @@
                     </div>
                     <span class="row-cost"><span id="cost-4">12000</span> gls</span>
                 </button>
-                <!-- Upgrade Item 5 -->
                 <button class="glass-btn shop-row" id="up-5" disabled>
                     <div class="row-meta">
                         <span class="row-title">Club Legend (<span id="qty-5">0</span>)</span>
@@ -73,7 +68,6 @@
                     </div>
                     <span class="row-cost"><span id="cost-5">130000</span> gls</span>
                 </button>
-                <!-- Upgrade Item 6 -->
                 <button class="glass-btn shop-row" id="up-6" disabled>
                     <div class="row-meta">
                         <span class="row-title">Mega Stadium (<span id="qty-6">0</span>)</span>
@@ -85,7 +79,7 @@
             <div class="system-status" id="save-status">Progress securely syncing...</div>
         </div>
 
-        <!-- Screen 3: Multiplayer Derby Screen -->
+        <!-- Screen 3: Multiplayer Derby -->
         <div class="screen" id="multiplayer-layer">
             <div class="mp-header">
                 <h2>5-Minute Derby</h2>
@@ -94,21 +88,17 @@
                 <button class="glass-btn exit-mode-btn" id="btn-exit-mp">Exit To Main Field</button>
             </div>
 
-            <!-- Split Battlefields -->
             <div class="mp-battlefield">
-                <!-- Player A Side -->
                 <div class="mp-player-side side-a" id="zone-player-a">
                     <div class="mp-score" id="score-team-a">0</div>
                     <div class="mp-click-target" id="target-player-a">TEAM A<br>TAP HERE</div>
                 </div>
-                <!-- Player B Side -->
                 <div class="mp-player-side side-b" id="zone-player-b">
                     <div class="mp-score" id="score-team-b">0</div>
                     <div class="mp-click-target" id="target-player-b">TEAM B<br>TAP HERE</div>
                 </div>
             </div>
 
-            <!-- Start Match LayerOverlay -->
             <div class="mp-match-overlay" id="mp-gate-overlay">
                 <button class="glass-btn launch-match-btn" id="btn-start-derby">Start 5m Sprint Match</button>
             </div>
@@ -116,6 +106,7 @@
 
     </div>
 
-    <script src="app.js"></script>
+    <!-- Strict Link to Script Logic -->
+    <script src="./app.js"></script>
 </body>
 </html>
