@@ -3,223 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern AFL Footy Clicker</title>
-    <style>
-        :root {
-            --bg-black: #050505;
-            --card-gray: #121212;
-            --border-gray: #222222;
-            --neon-green: #00ff66;
-            --text-white: #ffffff;
-            --text-muted: #888888;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-black);
-            color: var(--text-white);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 400px;
-            background-color: var(--card-gray);
-            border: 1px solid var(--border-gray);
-            border-radius: 24px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        }
-
-        /* Screen States */
-        .hidden {
-            display: none !important;
-        }
-
-        /* Typography & Layout */
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-            margin-bottom: 8px;
-        }
-
-        p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.4;
-            margin-bottom: 32px;
-        }
-
-        /* Hyper-Modern Minimalist Buttons */
-        .btn-modern {
-            display: block;
-            width: 100%;
-            background-color: var(--text-white);
-            color: var(--bg-black);
-            border: none;
-            border-radius: 14px;
-            padding: 16px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.1s ease, opacity 0.2s ease;
-        }
-
-        .btn-modern:active {
-            transform: scale(0.98);
-        }
-
-        /* Dashboard Items */
-        .hud {
-            margin-bottom: 24px;
-            padding: 16px;
-            background-color: rgba(255,255,255,0.02);
-            border: 1px solid var(--border-gray);
-            border-radius: 16px;
-        }
-
-        .score-value {
-            font-size: 3.5rem;
-            font-weight: 800;
-            letter-spacing: -2px;
-            line-height: 1;
-            margin-bottom: 4px;
-        }
-
-        .gps-value {
-            font-size: 0.9rem;
-            color: var(--neon-green);
-            font-weight: 600;
-        }
-
-        /* The Football */
-        .ball-zone {
-            padding: 30px 0;
-            display: flex;
-            justify-content: center;
-        }
-
-        .football {
-            width: 180px;
-            height: 115px;
-            background-color: #8b0000;
-            border-radius: 50% / 50%;
-            position: relative;
-            cursor: pointer;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.5), inset -15px -15px 30px rgba(0,0,0,0.4);
-            transform: rotate(-15deg);
-            transition: transform 0.05s ease;
-        }
-
-        /* Modern Laces Line */
-        .football::before {
-            content: '';
-            position: absolute;
-            top: 50%; left: 20%; right: 20%;
-            height: 3px;
-            background-color: var(--text-white);
-            transform: translateY(-50%);
-            opacity: 0.3;
-        }
-
-        /* Modern Laces Stitching */
-        .football::after {
-            content: '|||||||';
-            position: absolute;
-            top: 35%; left: 0; right: 0;
-            text-align: center;
-            color: var(--text-white);
-            font-size: 1.2rem;
-            letter-spacing: 4px;
-        }
-
-        .football:active {
-            transform: scale(0.95) rotate(-15deg);
-        }
-
-        /* Upgrade List */
-        .shop {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .shop-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: rgba(255,255,255,0.02);
-            border: 1px solid var(--border-gray);
-            border-radius: 14px;
-            padding: 14px 16px;
-            color: var(--text-white);
-            cursor: pointer;
-            text-align: left;
-            transition: background-color 0.2s ease;
-        }
-
-        .shop-row:hover:not([disabled]) {
-            background-color: rgba(255,255,255,0.05);
-            border-color: var(--neon-green);
-        }
-
-        .shop-row:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .item-name {
-            font-weight: 600;
-            font-size: 0.95rem;
-            display: block;
-        }
-
-        .item-desc {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .item-cost {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--neon-green);
-        }
-
-        .save-toast {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 15px;
-        }
-    </style>
+    <title>AFL Footy Clicker - Pro Modern</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <div class="container">
         
-        <!-- Welcome Screen -->
+        <!-- Screen 1: Welcome Screen -->
         <div id="welcome-screen">
+            <div class="badge">AFL SEASON 2026</div>
             <h1>Footy Clicker</h1>
-            <p>Tap the ball, unlock star club staff, and build a massive AFL scoring legacy.</p>
-            <button class="btn-modern" id="start-btn">Get Started</button>
+            <p>Tap the Sherrin, unlock star coaching staff, and draft premium club assets to score goals automatically.</p>
+            <button class="glass-btn start-btn" id="start-btn">Get Started</button>
         </div>
 
-        <!-- Main Game Screen -->
+        <!-- Screen 2: Main Game Arena -->
         <div id="game-screen" class="hidden">
             <div class="hud">
+                <div class="score-label">Goals Scored</div>
                 <div class="score-value" id="ui-score">0</div>
                 <div class="gps-value">⚡ <span id="ui-gps">0.0</span> goals / sec</div>
             </div>
@@ -229,24 +31,24 @@
             </div>
 
             <div class="shop">
-                <button class="shop-row" id="tier-1" disabled>
-                    <div>
+                <button class="glass-btn shop-row" id="tier-1" disabled>
+                    <div class="item-info">
                         <span class="item-name">Subbed Player (<span id="qty-1">0</span>)</span>
                         <span class="item-desc">+0.1 goals/sec</span>
                     </div>
                     <span class="item-cost"><span id="cost-1">15</span> gls</span>
                 </button>
 
-                <button class="shop-row" id="tier-2" disabled>
-                    <div>
+                <button class="glass-btn shop-row" id="tier-2" disabled>
+                    <div class="item-info">
                         <span class="item-name">Midfield Coach (<span id="qty-2">0</span>)</span>
                         <span class="item-desc">+1.0 goals/sec</span>
                     </div>
                     <span class="item-cost"><span id="cost-2">100</span> gls</span>
                 </button>
 
-                <button class="shop-row" id="tier-3" disabled>
-                    <div>
+                <button class="glass-btn shop-row" id="tier-3" disabled>
+                    <div class="item-info">
                         <span class="item-name">Brownlow Medalist (<span id="qty-3">0</span>)</span>
                         <span class="item-desc">+8.0 goals/sec</span>
                     </div>
@@ -254,112 +56,11 @@
                 </button>
             </div>
             
-            <div class="save-toast" id="save-status">Progress auto-saves into browser</div>
+            <div class="save-toast" id="save-status">Progress auto-saves to browser</div>
         </div>
 
     </div>
 
-    <script>
-        // Core Game Variables
-        let goals = 0;
-        let gps = 0;
-
-        const upgrades = {
-            t1: { cost: 15, base: 15, yield: 0.1, qty: 0, btn: 'tier-1', txtCost: 'cost-1', txtQty: 'qty-1' },
-            t2: { cost: 100, base: 100, yield: 1.0, qty: 0, btn: 'tier-2', txtCost: 'cost-2', txtQty: 'qty-2' },
-            t3: { cost: 1100, base: 1100, yield: 8.0, qty: 0, btn: 'tier-3', txtCost: 'cost-3', txtQty: 'qty-3' }
-        };
-
-        // Navigation Navigation Screen Swap
-        document.getElementById('start-btn').addEventListener('click', function() {
-            document.getElementById('welcome-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('hidden');
-        });
-
-        // Click Action
-        document.getElementById('click-ball').addEventListener('click', function() {
-            goals += 1;
-            updateInterface();
-        });
-
-        // Shop Purchase Handling Setup
-        Object.keys(upgrades).forEach(id => {
-            const up = upgrades[id];
-            document.getElementById(up.btn).addEventListener('click', function() {
-                if (goals >= up.cost) {
-                    goals -= up.cost;
-                    up.qty++;
-                    up.cost = Math.floor(up.base * Math.pow(1.15, up.qty));
-                    calculateGPS();
-                    updateInterface();
-                }
-            });
-        });
-
-        function calculateGPS() {
-            gps = 0;
-            Object.keys(upgrades).forEach(id => {
-                const up = upgrades[id];
-                gps += up.qty * up.yield;
-            });
-        }
-
-        function updateInterface() {
-            document.getElementById('ui-score').textContent = Math.floor(goals);
-            document.getElementById('ui-gps').textContent = gps.toFixed(1);
-
-            Object.keys(upgrades).forEach(id => {
-                const up = upgrades[id];
-                document.getElementById(up.txtCost).textContent = up.cost;
-                document.getElementById(up.txtQty).textContent = up.qty;
-
-                const element = document.getElementById(up.btn);
-                if (goals >= up.cost) {
-                    element.removeAttribute('disabled');
-                } else {
-                    element.setAttribute('disabled', 'true');
-                }
-            });
-        }
-// Automatic Idle Engine Loop (10 frames per second tracking)
-setInterval(function() {
-if (gps > 0) {
-goals += (gps / 10);
-updateInterface();
-}
-}, 100);
-// Local Browser Auto-Save Engine
-function saveGameData() {
-const payload = {
-goals: goals,
-t1_qty: upgrades.t1.qty,
-t2_qty: upgrades.t2.qty,
-t3_qty: upgrades.t3.qty
-};
-localStorage.setItem('AFLClickerSave_v1', JSON.stringify(payload));
-const badge = document.getElementById('save-status');
-badge.textContent = "Progress Saved!";
-setTimeout(() => { badge.textContent = "Progress auto-saves into browser"; }, 1500);
-}
-function loadGameData() {
-const raw = localStorage.getItem('AFLClickerSave_v1');
-if (raw) {
-const data = JSON.parse(raw);
-goals = data.goals || 0;
-upgrades.t1.qty = data.t1_qty || 0;
-upgrades.t2.qty = data.t2_qty || 0;
-upgrades.t3.qty = data.t3_qty || 0;
-// Scaled Costs Restoration
-Object.keys(upgrades).forEach(id => {
-const up = upgrades[id];
-up.cost = Math.floor(up.base * Math.pow(1.15, up.qty));
-});
-calculateGPS();
-updateInterface();
-}
-}
-// Auto Save Interval Set to 5 Seconds
-setInterval(saveGameData, 5000);
-// Run On Initial Start Load Up
-loadGameData();
-updateInterface();
+    <script src="app.js"></script>
+</body>
+</html>

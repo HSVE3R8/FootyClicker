@@ -1,0 +1,237 @@
+:root {
+    --apple-blue: #0071e3;
+    --neon-green: #00ff66;
+    --gold: #ffcc00;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+}
+
+body {
+    background: radial-gradient(circle at center, #112a14 0%, #050d06 100%);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 28px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.badge {
+    background: rgba(0, 255, 102, 0.1);
+    border: 1px solid rgba(0, 255, 102, 0.3);
+    color: var(--neon-green);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+p {
+    color: #a1a1a6;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 40px;
+}
+
+/* Apple Fluid Liquid Glass Buttons */
+.glass-btn {
+    display: block;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.15) 50%, rgba(255,255,255,0.03) 100%);
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+    color: white;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.glass-btn:hover:not([disabled]) {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+.glass-btn:active:not([disabled]) {
+    transform: scale(0.98) translateY(1px);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.start-btn {
+    background-color: var(--apple-blue);
+    border-color: rgba(0, 113, 227, 0.4);
+    border-top-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Dashboard Panel */
+.hud {
+    margin-bottom: 24px;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+}
+
+.score-label {
+    font-size: 0.75rem;
+    color: #a1a1a6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.score-value {
+    font-size: 3.6rem;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 6px 0;
+}
+
+.gps-value {
+    font-size: 0.9rem;
+    color: var(--neon-green);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Hyper-Realistic 3D Shaded Vector Football */
+.ball-zone {
+    padding: 25px 0;
+    display: flex;
+    justify-content: center;
+}
+
+.football {
+    width: 190px;
+    height: 122px;
+    background: radial-gradient(circle at 35% 30%, #e53935 0%, #b71c1c 45%, #7f0000 80%, #400000 100%);
+    border-radius: 50% / 50%;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6), 
+                inset 0 4px 15px rgba(255,255,255,0.35),
+                inset -15px -15px 30px rgba(0,0,0,0.6);
+    transform: rotate(-15deg);
+    transition: transform 0.05s ease;
+}
+
+.football::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 15%; right: 15%;
+    height: 2px;
+    background-color: rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    transform: translateY(-50%);
+}
+
+.football::after {
+    content: '';
+    position: absolute;
+    top: 42%; left: 30%; width: 40%; height: 16px;
+    background: repeating-linear-gradient(90deg, 
+        #ffffff, #ffffff 6px, 
+        transparent 6px, transparent 16px);
+    border-top: 3px solid #ffffff;
+    border-bottom: 3px solid #ffffff;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+}
+
+.football:active {
+    transform: scale(0.94) rotate(-15deg);
+}
+
+/* Shop Row Layout */
+.shop {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.shop-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    padding: 14px 18px;
+}
+
+.shop-row:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.item-desc {
+    font-size: 0.75rem;
+    color: #a1a1a6;
+    margin-top: 2px;
+}
+
+.item-cost {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.save-toast {
+    font-size: 0.75rem;
+    color: #a1a1a6;
+    margin-top: 18px;
+    letter-spacing: 0.5px;
+}
