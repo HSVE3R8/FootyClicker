@@ -3,321 +3,371 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AFL Footy Clicker</title>
+    <title>AFL Footy Clicker - Pro Edition</title>
     <style>
         :root {
-            --grass-green: #1b5e20;
-            --stadium-turf: #2e7d32;
-            --sherrin-red: #d32f2f;
-            --leather-laces: #ffffff;
-            --gold: #ffb300;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-highlight: rgba(255, 255, 255, 0.25);
+            --apple-blue: #0071e3;
+            --gold: #ffcc00;
         }
 
-        body {
-            font-family: 'Arial Black', Impact, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: radial-gradient(circle, var(--stadium-turf) 0%, var(--grass-green) 100%);
-            color: white;
-            text-align: center;
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
             user-select: none;
         }
 
-        header {
-            background-color: rgba(0, 0, 0, 0.5);
-            padding: 15px;
-            border-bottom: 4px solid var(--gold);
-        }
-
-        h1 {
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            font-size: 2.5rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #1b5e20 0%, #0c3311 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
         }
 
-        .game-container {
+        /* Apple Liquid Glass Button Style */
+        .glass-btn {
+            background: linear-gradient(180deg, var(--glass-highlight) 0%, rgba(255,255,255,0.05) 50%, rgba(0,0,0,0.1) 50%, rgba(255,255,255,0.05) 100%);
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 11px 11px 0 0;
+        }
+
+        .glass-btn:hover:not([disabled]) {
+            background-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .glass-btn:active:not([disabled]) {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Screen 1: Welcome / Get Started Screen */
+        .screen {
+            position: absolute;
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 24px;
+            border-radius: 24px;
+            background: rgba(10, 30, 15, 0.6);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            text-align: center;
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+
+        .hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .welcome-screen h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(180deg, #ffffff 0%, #b3b3b3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .welcome-screen p {
+            color: #a1a1a6;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background-color: var(--apple-blue);
+            width: 100%;
+            font-size: 1.2rem;
+        }
+
+        /* Screen 2: Main Game HUD */
+        .game-screen {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: space-between;
+            height: 90vh;
+            width: 100%;
+            max-width: 500px;
             padding: 20px;
-            max-width: 600px;
-            margin: 0 auto;
         }
 
-        .scoreboard {
-            background: #000;
-            border: 3px solid #444;
-            border-radius: 10px;
-            padding: 15px 30px;
-            margin: 20px 0;
-            box-shadow: inset 0 0 20px #00ff00;
+        .hud-panel {
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
         }
 
-        .score-title {
-            font-size: 0.9rem;
-            color: #888;
-            text-transform: uppercase;
-        }
-
-        .score-display {
+        .score-num {
             font-size: 3.5rem;
-            color: #00ff00;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 5px 0;
         }
 
-        .gps-display {
-            font-size: 1.1rem;
+        .sub-text {
+            color: #a1a1a6;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .gps-num {
             color: var(--gold);
-            margin-top: 5px;
+            font-weight: 600;
         }
 
-        /* The Footy Button */
-        .footy-container {
-            height: 250px;
+        /* Hyper-Realistic 3D Shaded Football */
+        .ball-container {
+            flex-grow: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 20px 0;
+            width: 100%;
         }
 
-        .footy {
-            width: 200px;
-            height: 130px;
-            background-color: var(--sherrin-red);
+        .realistic-footy {
+            width: 240px;
+            height: 156px;
+            background: #b71c1c;
+            /* Advanced 3D lighting gradient recreating a spherical leather shape */
+            background: radial-gradient(circle at 35% 30%, #e53935 0%, #b71c1c 40%, #7f0000 85%, #400000 100%);
             border-radius: 50% / 50%;
             position: relative;
             cursor: pointer;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 -15px 30px rgba(0,0,0,0.4);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6), 
+                        inset 0 4px 20px rgba(255,255,255,0.35),
+                        inset 0 -10px 30px rgba(0,0,0,0.7);
+            transform: rotate(-20deg);
             transition: transform 0.05s ease;
-            transform: rotate(-15px);
         }
 
-        /* Footy Laces */
-        .footy::before {
+        /* Dynamic Seam Line */
+        .realistic-footy::before {
             content: '';
             position: absolute;
-            top: 50%;
-            left: 20%;
-            width: 60%;
-            height: 6px;
-            background-color: var(--leather-laces);
+            top: 50%; left: 10%; right: 10%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
             transform: translateY(-50%);
         }
 
-        .footy::after {
-            content: '|||||||';
+        /* Real Laces Overlay */
+        .realistic-footy::after {
+            content: '';
             position: absolute;
-            top: 32%;
-            left: 25%;
-            width: 50%;
-            text-align: center;
-            color: var(--leather-laces);
-            font-size: 24px;
-            letter-spacing: 5px;
-            font-family: Arial, sans-serif;
+            top: 42%; left: 30%; width: 40%; height: 16px;
+            background: repeating-linear-gradient(90deg, 
+                #ffffff, #ffffff 6px, 
+                transparent 6px, transparent 16px);
+            border-top: 3px solid #ffffff;
+            border-bottom: 3px solid #ffffff;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
         }
 
-        .footy:active {
-            transform: scale(0.95) rotate(-15deg);
+        .realistic-footy:active {
+            transform: scale(0.94) rotate(-20deg);
         }
 
-        /* Shop Section */
-        .shop {
+        /* Shop Drawer Layout */
+        .shop-panel {
             width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 15px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
             padding: 15px;
-            box-sizing: border-box;
-            border: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
-        .shop h2 {
-            margin-top: 0;
-            border-bottom: 2px solid var(--gold);
-            padding-bottom: 5px;
-            font-size: 1.5rem;
-        }
-
-        .upgrade-btn {
+        .shop-item {
+            width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            width: 100%;
-            padding: 12px 20px;
-            margin: 10px 0;
-            font-size: 1.1rem;
-            font-weight: bold;
-            background: linear-gradient(145deg, #333, #222);
-            color: white;
-            border: 2px solid #555;
-            border-radius: 8px;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-
-        .upgrade-btn:hover:not([disabled]) {
-            background: linear-gradient(145deg, #444, #333);
-            border-color: var(--gold);
-        }
-
-        .upgrade-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background: #222;
-        }
-
-        .upgrade-info {
             text-align: left;
         }
 
-        .upgrade-name {
-            display: block;
-            font-size: 1.1rem;
+        .item-meta {
+            display: flex;
+            flex-direction: column;
         }
 
-        .upgrade-desc {
-            display: block;
-            font-size: 0.75rem;
-            color: #aaa;
-            font-family: sans-serif;
-            font-weight: normal;
+        .item-title {
+            font-size: 1rem;
+            font-weight: 600;
         }
 
-        .upgrade-cost {
+        .item-rate {
+            font-size: 0.8rem;
+            color: #a1a1a6;
+        }
+
+        .item-cost {
+            font-size: 0.9rem;
             color: var(--gold);
+            font-weight: 700;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>AFL Footy Clicker</h1>
-    </header>
-
-    <div class="game-container">
-        <!-- Scoreboard -->
-        <div class="scoreboard">
-            <div class="score-title">Total Goals Scored</div>
-            <div class="score-display" id="score">0</div>
-            <div class="gps-display" id="gps-display">0 Goals per second</div>
-        </div>
-
-        <!-- The Ball to Click -->
-        <div class="footy-container">
-            <div class="footy" id="footy-btn"></div>
-        </div>
-
-        <!-- The Club Upgrade Shop -->
-        <div class="shop">
-            <h2>Footy Club Upgrades</h2>
-            
-            <button class="upgrade-btn" id="upgrade1" disabled>
-                <div class="upgrade-info">
-                    <span class="upgrade-name">Subbed On Player (Qty: <span id="count1">0</span>)</span>
-                    <span class="upgrade-desc">+0.1 Goals per second</span>
-                </div>
-                <div class="upgrade-cost"><span id="cost1">15</span> Goals</div>
-            </button>
-
-            <button class="upgrade-btn" id="upgrade2" disabled>
-                <div class="upgrade-info">
-                    <span class="upgrade-name">Midfield Coach (Qty: <span id="count2">0</span>)</span>
-                    <span class="upgrade-desc">+1.0 Goals per second</span>
-                </div>
-                <div class="upgrade-cost"><span id="cost2">100</span> Goals</div>
-            </button>
-
-            <button class="upgrade-btn" id="upgrade3" disabled>
-                <div class="upgrade-info">
-                    <span class="upgrade-name">Brownlow Medalist (Qty: <span id="count3">0</span>)</span>
-                    <span class="upgrade-desc">+8.0 Goals per second</span>
-                </div>
-                <div class="upgrade-cost"><span id="cost3">1100</span> Goals</div>
-            </button>
-        </div>
+    <!-- Screen 1: Welcome Gate -->
+    <div class="screen welcome-screen" id="welcome-layer">
+        <h1>Footy Clicker</h1>
+        <p>Step onto the turf, manage your club assets, and draft elite talent to build the ultimate AFL scoring dynasty.</p>
+        <button class="glass-btn start-btn" id="btn-start">Get Started</button>
     </div>
 
-    <script>
-        // Game Logic Variables
-        let goals = 0;
-        let goalsPerSecond = 0;
+    <!-- Screen 2: Modernised Arena Dashboard -->
+    <div class="game-screen hidden" id="game-layer">
+        
+        <div class="hud-panel">
+            <div class="sub-text">Total Score</div>
+            <div class="score-num" id="stat-score">0</div>
+            <div class="sub-text">Generation Rate: <span class="gps-num" id="stat-gps">0.0</span> /s</div>
+        </div>
 
-        // Upgrade Items Configuration
-        let upgrades = {
-            sub: { cost: 15, gps: 0.1, count: 0, buttonId: 'upgrade1', costId: 'cost1', countId: 'count1' },
-            coach: { cost: 100, gps: 1.0, count: 0, buttonId: 'upgrade2', costId: 'cost2', countId: 'count2' },
-            star: { cost: 1100, gps: 8.0, count: 0, buttonId: 'upgrade3', costId: 'cost3', countId: 'count3' }
-        };
+        <div class="ball-container">
+            <div class="realistic-footy" id="ball-clicker"></div>
+        </div>
 
-        // DOM Elements
-        const footyBtn = document.getElementById('footy-btn');
-        const scoreDisplay = document.getElementById('score');
-        const gpsDisplay = document.getElementById('gps-display');
+        <div class="shop-panel">
+            <!-- Upgrade Node 1 -->
+            <button class="glass-btn shop-item" id="up-1" disabled>
+                <div class="item-meta">
+                    <span class="item-title">Subbed On Player (<span id="qty-1">0</span>)</span>
+                    <span class="item-rate">+0.1 goals per second</span>
+                </div>
+                <span class="item-cost"><span id="cost-1">15</span> Goals</span>
+            </button>
 
-        // Click Event for the Footy
-        footyBtn.addEventListener('click', () => {
-            goals++;
-            updateUI();
-        });
+            <!-- Upgrade Node 2 -->
+            <button class="glass-btn shop-item" id="up-2" disabled>
+                <div class="item-meta">
+                    <span class="item-title">Midfield Coach (<span id="qty-2">0</span>)</span>
+                    <span class="item-rate">+1.0 goals per second</span>
+                </div>
+                <span class="item-cost"><span id="cost-2">100</span> Goals</span>
+            </button>
+Brownlow Medalist (0)
++8.0 goals per second
 
-        // Setup Upgrade Click Event Listeners
-        Object.keys(upgrades).forEach(key => {
-            const item = upgrades[key];
-            document.getElementById(item.buttonId).addEventListener('click', () => {
-                if (goals >= item.cost) {
-                    goals -= item.cost;
-                    item.count++;
-                    item.cost = Math.floor(item.cost * 1.15); // Increase price by 15%
-                    
-                    calculateGPS();
-                    updateUI();
-                }
-            });
-        });
+1100 Goals
 
-        // Calculate total Goals Per Second
-        function calculateGPS() {
-            goalsPerSecond = 0;
-            Object.keys(upgrades).forEach(key => {
-                const item = upgrades[key];
-                goalsPerSecond += item.count * item.gps;
-            });
-        }
+let score = 0;
+let globalGPS = 0;
+const catalog = {
+tier1: { currentCost: 15, baseCost: 15, yield: 0.1, qty: 0, domBtn: 'up-1', domCost: 'cost-1', domQty: 'qty-1' },
+tier2: { currentCost: 100, baseCost: 100, yield: 1.0, qty: 0, domBtn: 'up-2', domCost: 'cost-2', domQty: 'qty-2' },
+tier3: { currentCost: 1100, baseCost: 1100, yield: 8.0, qty: 0, domBtn: 'up-3', domCost: 'cost-3', domQty: 'qty-3' }
+};
+// Screen Routing
+document.getElementById('btn-start').addEventListener('click', () => {
+document.getElementById('welcome-layer').classList.add('hidden');
+document.getElementById('game-layer').classList.remove('hidden');
+});
+// Click Handler
+document.getElementById('ball-clicker').addEventListener('click', () => {
+score += 1;
+refreshDisplay();
+});
+// Shop Item Initialisation
+Object.keys(catalog).forEach(id => {
+const item = catalog[id];
+document.getElementById(item.domBtn).addEventListener('click', () => {
+if (score >= item.currentCost) {
+score -= item.currentCost;
+item.qty++;
+item.currentCost = Math.floor(item.baseCost * Math.pow(1.15, item.qty));
+recalculateGPS();
+refreshDisplay();
+}
+});
+});
+function recalculateGPS() {
+globalGPS = 0;
+Object.keys(catalog).forEach(id => {
+const item = catalog[id];
+globalGPS += item.qty * item.yield;
+});
+}
+function refreshDisplay() {
+document.getElementById('stat-score').textContent = Math.floor(score);
+document.getElementById('stat-gps').textContent = globalGPS.toFixed(1);
+Object.keys(catalog).forEach(id => {
+const item = catalog[id];
+document.getElementById(item.domCost).textContent = item.currentCost;
+document.getElementById(item.domQty).textContent = item.qty;
+const targetBtn = document.getElementById(item.domBtn);
+if (score >= item.currentCost) {
+targetBtn.removeAttribute('disabled');
+} else {
+targetBtn.setAttribute('disabled', 'true');
+}
+});
+}
+// Processing Loop
+setInterval(() => {
+if (globalGPS > 0) {
+score += (globalGPS / 10);
+refreshDisplay();
+}
+}, 100);
+refreshDisplay();
 
-        // Update the screen text and enable/disable shop buttons
-        function updateUI() {
-            // Display score (rounded down for nice aesthetics, actual count keeps decimals)
-            scoreDisplay.textContent = Math.floor(goals);
-            gpsDisplay.textContent = `${goalsPerSecond.toFixed(1)} Goals per second`;
-
-            // Dynamic Button states based on affordability
-            Object.keys(upgrades).forEach(key => {
-                const item = upgrades[key];
-                const btn = document.getElementById(item.buttonId);
-                document.getElementById(item.costId).textContent = item.cost;
-                document.getElementById(item.countId).textContent = item.count;
-
-                if (goals >= item.cost) {
-                    btn.removeAttribute('disabled');
-                } else {
-                    btn.setAttribute('disabled', 'true');
-                }
-            });
-        }
-
-        // Core Game Loop (Runs 10 times a second for smooth tracking)
-        setInterval(() => {
-            if (goalsPerSecond > 0) {
-                goals += (goalsPerSecond / 10);
-                updateUI();
-            }
-        }, 100);
-
-        // Initial UI Update
-        updateUI();
-    </script>
-</body>
-</html>
