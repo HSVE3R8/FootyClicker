@@ -1,210 +1,187 @@
-// High-Precision Core State Variables
-let goals = 0;
-let globalGPS = 0;
-
-// Fully Scaled 6-Tier Shop Array Node
-const catalog = {
-    tier1: { currentCost: 15, baseCost: 15, yield: 0.1, qty: 0, domBtn: 'up-1', domCost: 'cost-1', domQty: 'qty-1' },
-    tier2: { currentCost: 100, baseCost: 100, yield: 1.0, qty: 0, domBtn: 'up-2', domCost: 'cost-2', domQty: 'qty-2' },
-    tier3: { currentCost: 1100, baseCost: 1100, yield: 8.0, qty: 0, domBtn: 'up-3', domCost: 'cost-3', domQty: 'qty-3' },
-    tier4: { currentCost: 12000, baseCost: 12000, yield: 47.0, qty: 0, domBtn: 'up-4', domCost: 'cost-4', domQty: 'qty-4' },
-    tier5: { currentCost: 130000, baseCost: 130000, yield: 260.0, qty: 0, domBtn: 'up-5', domCost: 'cost-5', domQty: 'qty-5' },
-    tier6: { currentCost: 1400000, baseCost: 1400000, yield: 1400.0, qty: 0, domBtn: 'up-6', domCost: 'cost-6', domQty: 'qty-6' }
-};
-
-// Multiplayer Race Engine States
-let mpActive = false;
-let mpTimerVal = 300; // 5 Minutes in seconds
-let mpScoreA = 0;
-let mpScoreB = 0;
-let mpClockInterval = null;
-
-// Screen Layer Control Core
-function navigateTo(targetId) {
-    document.getElementById('welcome-layer').classList.remove('visible');
-    document.getElementById('game-layer').classList.remove('visible');
-    document.getElementById('multiplayer-layer').classList.remove('visible');
-    document.getElementById(targetId).classList.add('visible');
+:root {
+    --apple-blue: #0071e3;
+    --neon-green: #00ff66;
+    --gold: #ffcc00;
+    --danger: #ff453a;
+    --glass-fill: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.15);
 }
 
-// Event Bindings for Screen Flow
-document.getElementById('btn-start').onclick = function() { navigateTo('game-layer'); };
-document.getElementById('btn-goto-mp').onclick = function() {
-    setupMultiplayerGating();
-    navigateTo('multiplayer-layer');
-};
-document.getElementById('btn-exit-mp').onclick = function() {
-    cleanUpMultiplayerEngine();
-    navigateTo('game-layer');
-};
-
-// Core Click Handling
-document.getElementById('ball-clicker').onclick = function() {
-    goals += 1;
-    refreshSoloDisplay();
-};
-
-// Shop Processing Execution Logic
-Object.keys(catalog).forEach(id => {
-    const item = catalog[id];
-    document.getElementById(item.domBtn).onclick = function() {
-        if (goals >= item.currentCost) {
-            goals -= item.currentCost;
-            item.qty++;
-            // Calculate compounding cost cleanly
-            item.currentCost = Math.floor(item.baseCost * Math.pow(1.15, item.qty));
-            recalculateGPS();
-            refreshSoloDisplay();
-        }
-    };
-});
-
-function recalculateGPS() {
-    let exactGPS = 0;
-    Object.keys(catalog).forEach(id => {
-        const item = catalog[id];
-        exactGPS += item.qty * item.yield;
-    });
-    // Fix floating point precision mathematically
-    globalGPS = Math.round(exactGPS * 10) / 10;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-function refreshSoloDisplay() {
-    document.getElementById('stat-score').textContent = Math.floor(goals);
-    document.getElementById('stat-gps').textContent = globalGPS.toFixed(1);
-
-    Object.keys(catalog).forEach(id => {
-        const item = catalog[id];
-        document.getElementById(item.domCost).textContent = item.currentCost;
-        document.getElementById(item.domQty).textContent = item.qty;
-
-        const el = document.getElementById(item.domBtn);
-        if (goals >= item.currentCost) {
-            el.removeAttribute('disabled');
-        } else {
-            el.setAttribute('disabled', 'true');
-        }
-    });
+body {
+    background: radial-gradient(circle at center, #0d2110 0%, #030804 100%);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 10px;
+    overflow: hidden;
 }
 
-// 10 FPS Game Loop
-setInterval(function() {
-    if (globalGPS > 0 && !mpActive) {
-        goals += (globalGPS / 10);
-        refreshSoloDisplay();
-    }
-}, 100);
-
-// --- Multiplayer Mode Engine Logic ---
-function setupMultiplayerGating() {
-    document.getElementById('mp-gate-overlay').style.display = 'flex';
-    // Calculate total upgrade counts across your current club infrastructure
-    let totalUpgrades = 0;
-    Object.keys(catalog).forEach(id => { totalUpgrades += catalog[id].qty; });
-    
-    // Every upgrade you own adds extra clicking strength to the match
-    document.getElementById('mp-bonus-val').textContent = totalUpgrades;
-    document.getElementById('mp-clock').textContent = "05:00";
-    mpScoreA = 0;
-    mpScoreB = 0;
-    document.getElementById('score-team-a').textContent = "0";
-    document.getElementById('score-team-b').textContent = "0";
+.window-frame {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 94vh;
+    max-height: 850px;
+    background: rgba(20, 30, 22, 0.5);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid var(--glass-border);
+    border-radius: 32px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+    overflow: hidden;
+    padding: 24px;
 }
 
-document.getElementById('btn-start-derby').onclick = function() {
-    document.getElementById('mp-gate-overlay').style.display = 'none';
-    runMultiplayerMatch();
-};
-
-function runMultiplayerMatch() {
-    mpActive = true;
-    mpTimerVal = 300; 
-    let totalUpgrades = 0;
-    Object.keys(catalog).forEach(id => { totalUpgrades += catalog[id].qty; });
-    let powerPerClick = 1 + totalUpgrades;
-
-    // Direct Tapping Listeners
-    document.getElementById('target-player-a').onclick = function() {
-        if (!mpActive) return;
-        mpScoreA += powerPerClick;
-        document.getElementById('score-team-a').textContent = mpScoreA;
-    };
-
-    document.getElementById('target-player-b').onclick = function() {
-        if (!mpActive) return;
-        mpScoreB += powerPerClick;
-        document.getElementById('score-team-b').textContent = mpScoreB;
-    };
-
-    // Countdown Clock Loop
-    mpClockInterval = setInterval(function() {
-        mpTimerVal--;
-        
-        let minutes = Math.floor(mpTimerVal / 60);
-        let seconds = mpTimerVal % 60;
-        document.getElementById('mp-clock').textContent = 
-            (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
-
-        if (mpTimerVal <= 0) {
-            endMultiplayerMatch();
-        }
-    }, 1000);
+.screen {
+    position: absolute;
+    top: 24px; left: 24px; right: 24px; bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-function endMultiplayerMatch() {
-    cleanUpMultiplayerEngine();
-    let winner = "It's a Draw!";
-    if (mpScoreA > mpScoreB) winner = "Team A Wins the Derby!";
-    if (mpScoreB > mpScoreA) winner = "Team B Wins the Derby!";
-    alert("Match Over!\n\n" + winner + "\n\nTeam A: " + mpScoreA + " goals\nTeam B: " + mpScoreB + " goals");
-    setupMultiplayerGating();
+.screen.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
 }
 
-function cleanUpMultiplayerEngine() {
-    mpActive = false;
-    if (mpClockInterval) clearInterval(mpClockInterval);
-    document.getElementById('target-player-a').onclick = null;
-    document.getElementById('target-player-b').onclick = null;
+/* Apple Liquid Glass Morphism Design Spec */
+.glass-btn {
+    background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.04) 49%, rgba(0,0,0,0.18) 50%, rgba(255,255,255,0.04) 100%);
+    background-color: var(--glass-fill);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
 }
 
-// --- Browser Engine Auto-Save System ---
-function writeStorage() {
-    if (mpActive) return; // Prevent overwriting state fields during active matches
-    const bundle = {
-        savedGoals: goals,
-        inventory: {}
-    };
-    Object.keys(catalog).forEach(id => {
-        bundle.inventory[id] = catalog[id].qty;
-    });
-    localStorage.setItem('AFL_PRO_CLICKER_SAVE', JSON.stringify(bundle));
-    
-    const indicator = document.getElementById('save-status');
-    indicator.textContent = "Progress Synced ✅";
-    setTimeout(() => { indicator.textContent = "Progress securely syncing..."; }, 1500);
+.glass-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%);
+    border-radius: 15px 15px 0 0;
 }
 
-function readStorage() {
-    const payload = localStorage.getItem('AFL_PRO_CLICKER_SAVE');
-    if (payload) {
-        const package = JSON.parse(payload);
-        goals = package.savedGoals || 0;
-        if (package.inventory) {
-            Object.keys(package.inventory).forEach(id => {
-                if (catalog[id]) {
-                    catalog[id].qty = package.inventory[id] || 0;
-                    catalog[id].currentCost = Math.floor(catalog[id].baseCost * Math.pow(1.15, catalog[id].qty));
-                }
-            });
-        }
-        recalculateGPS();
-        refreshSoloDisplay();
-    }
+.glass-btn:hover:not([disabled]) {
+    background-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
 }
 
-// Trigger Auto-Save every 5 seconds
-setInterval(writeStorage, 5000);
+.glass-btn:active:not([disabled]) {
+    transform: translateY(1px);
+    background-color: rgba(255, 255, 255, 0.04);
+}
 
-// App Initializations Run
-readStorage();
-refreshSoloDisplay();
+.glass-btn:disabled {
+    opacity: 0.15;
+    cursor: not-allowed;
+}
+
+#welcome-layer { justify-content: center; align-items: center; text-align: center; }
+
+.badge {
+    background: rgba(0, 113, 227, 0.2);
+    border: 1px solid rgba(0, 113, 227, 0.5);
+    color: #4eb0f0;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    background: linear-gradient(180deg, #ffffff 20%, #a1a1a6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+}
+
+p { color: #a1a1a6; font-size: 0.95rem; line-height: 1.5; margin-bottom: 40px; }
+.primary-action-btn { background-color: var(--apple-blue); padding: 18px; width: 100%; font-size: 1.1rem; }
+
+.hud-panel { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; padding: 16px; text-align: center; }
+.meta-label { font-size: 0.8rem; color: #a1a1a6; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+.score-display { font-size: 3.5rem; font-weight: 800; letter-spacing: -2px; margin: 4px 0; line-height: 1; }
+.rate-display { font-size: 0.9rem; color: var(--neon-green); font-weight: 600; }
+.mode-switch-btn { margin-top: 12px; padding: 8px 16px; font-size: 0.8rem; border-radius: 10px; }
+
+.interactive-pitch { flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+
+/* 3D Curved Aesthetic Vector Ball */
+.apple-glass-ball {
+    width: 180px;
+    height: 116px;
+    background: radial-gradient(circle at 35% 30%, #e53935 0%, #b71c1c 45%, #7f0000 80%, #3a0000 100%);
+    border-radius: 50% / 50%;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6), inset -12px -12px 25px rgba(0,0,0,0.6), inset 4px 4px 15px rgba(255,255,255,0.3);
+    transform: rotate(-15deg);
+    transition: transform 0.04s ease;
+}
+
+.apple-glass-ball::before {
+    content: ''; position: absolute; top: 50%; left: 15%; right: 15%; height: 3px; background-color: rgba(255, 255, 255, 0.3); transform: translateY(-50%);
+}
+
+.apple-glass-ball::after {
+    content: '|||||||'; position: absolute; top: 34%; left: 0; right: 0; text-align: center; color: #ffffff; font-size: 1.2rem; letter-spacing: 5px; font-weight: bold;
+}
+
+.apple-glass-ball:active { transform: scale(0.94) rotate(-15deg); }
+
+.shop-panel { display: flex; flex-direction: column; gap: 8px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+.shop-panel::-webkit-scrollbar { width: 4px; }
+.shop-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+.shop-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; text-align: left; border-radius: 14px; }
+.row-meta { display: flex; flex-direction: column; }
+.row-title { font-size: 0.9rem; font-weight: 600; }
+.row-desc { font-size: 0.75rem; color: #a1a1a6; }
+.row-cost { font-size: 0.9rem; font-weight: 700; color: var(--gold); }
+.system-status { font-size: 0.7rem; color: #555; margin-top: 10px; text-align: center; }
+
+/* Multiplayer Interface Panel */
+.mp-header { text-align: center; background: rgba(0,0,0,0.4); padding: 14px; border-radius: 18px; }
+.mp-timer { font-size: 2.4rem; font-weight: 800; color: var(--danger); font-family: monospace; }
+.mp-instructions { font-size: 0.75rem; color: #a1a1a6; }
+.mp-battlefield { flex-grow: 1; display: flex; gap: 12px; margin: 16px 0; }
+.mp-player-side { flex: 1; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; text-align: center; }
+.side-a { background: linear-gradient(135deg, rgba(0, 113, 227, 0.15) 0%, rgba(0,0,0,0.3) 100%); }
+.side-b { background: linear-gradient(135deg, rgba(255, 179, 0, 0.12) 0%, rgba(0,0,0,0.3) 100%); }
+.mp-score { font-size: 3rem; font-weight: 800; font-family: monospace; }
+.mp-click-target { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.18); border-radius: 14px; padding: 24px 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+
+.mp-match-overlay { position: absolute; top: 100px; left: 0; right: 0; bottom: 0; background: rgba(10,15,12,0.92); backdrop-filter: blur(20px); display: flex; justify-content: center; align-items: center; z-index: 100; border-radius: 24px; }
+.launch-match-btn { background-color: var(--neon-green); color: #000; font-size: 1.1rem; padding: 18px 32px; font-weight: 700; border: none; border-radius: 14px; cursor: pointer; }
