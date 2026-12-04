@@ -1,237 +1,210 @@
-:root {
-    --apple-blue: #0071e3;
-    --neon-green: #00ff66;
-    --gold: #ffcc00;
+// High-Precision Core State Variables
+let goals = 0;
+let globalGPS = 0;
+
+// Fully Scaled 6-Tier Shop Array Node
+const catalog = {
+    tier1: { currentCost: 15, baseCost: 15, yield: 0.1, qty: 0, domBtn: 'up-1', domCost: 'cost-1', domQty: 'qty-1' },
+    tier2: { currentCost: 100, baseCost: 100, yield: 1.0, qty: 0, domBtn: 'up-2', domCost: 'cost-2', domQty: 'qty-2' },
+    tier3: { currentCost: 1100, baseCost: 1100, yield: 8.0, qty: 0, domBtn: 'up-3', domCost: 'cost-3', domQty: 'qty-3' },
+    tier4: { currentCost: 12000, baseCost: 12000, yield: 47.0, qty: 0, domBtn: 'up-4', domCost: 'cost-4', domQty: 'qty-4' },
+    tier5: { currentCost: 130000, baseCost: 130000, yield: 260.0, qty: 0, domBtn: 'up-5', domCost: 'cost-5', domQty: 'qty-5' },
+    tier6: { currentCost: 1400000, baseCost: 1400000, yield: 1400.0, qty: 0, domBtn: 'up-6', domCost: 'cost-6', domQty: 'qty-6' }
+};
+
+// Multiplayer Race Engine States
+let mpActive = false;
+let mpTimerVal = 300; // 5 Minutes in seconds
+let mpScoreA = 0;
+let mpScoreB = 0;
+let mpClockInterval = null;
+
+// Screen Layer Control Core
+function navigateTo(targetId) {
+    document.getElementById('welcome-layer').classList.remove('visible');
+    document.getElementById('game-layer').classList.remove('visible');
+    document.getElementById('multiplayer-layer').classList.remove('visible');
+    document.getElementById(targetId).classList.add('visible');
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    user-select: none;
+// Event Bindings for Screen Flow
+document.getElementById('btn-start').onclick = function() { navigateTo('game-layer'); };
+document.getElementById('btn-goto-mp').onclick = function() {
+    setupMultiplayerGating();
+    navigateTo('multiplayer-layer');
+};
+document.getElementById('btn-exit-mp').onclick = function() {
+    cleanUpMultiplayerEngine();
+    navigateTo('game-layer');
+};
+
+// Core Click Handling
+document.getElementById('ball-clicker').onclick = function() {
+    goals += 1;
+    refreshSoloDisplay();
+};
+
+// Shop Processing Execution Logic
+Object.keys(catalog).forEach(id => {
+    const item = catalog[id];
+    document.getElementById(item.domBtn).onclick = function() {
+        if (goals >= item.currentCost) {
+            goals -= item.currentCost;
+            item.qty++;
+            // Calculate compounding cost cleanly
+            item.currentCost = Math.floor(item.baseCost * Math.pow(1.15, item.qty));
+            recalculateGPS();
+            refreshSoloDisplay();
+        }
+    };
+});
+
+function recalculateGPS() {
+    let exactGPS = 0;
+    Object.keys(catalog).forEach(id => {
+        const item = catalog[id];
+        exactGPS += item.qty * item.yield;
+    });
+    // Fix floating point precision mathematically
+    globalGPS = Math.round(exactGPS * 10) / 10;
 }
 
-body {
-    background: radial-gradient(circle at center, #112a14 0%, #050d06 100%);
-    color: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 20px;
+function refreshSoloDisplay() {
+    document.getElementById('stat-score').textContent = Math.floor(goals);
+    document.getElementById('stat-gps').textContent = globalGPS.toFixed(1);
+
+    Object.keys(catalog).forEach(id => {
+        const item = catalog[id];
+        document.getElementById(item.domCost).textContent = item.currentCost;
+        document.getElementById(item.domQty).textContent = item.qty;
+
+        const el = document.getElementById(item.domBtn);
+        if (goals >= item.currentCost) {
+            el.removeAttribute('disabled');
+        } else {
+            el.setAttribute('disabled', 'true');
+        }
+    });
 }
 
-.container {
-    width: 100%;
-    max-width: 400px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 28px;
-    padding: 24px;
-    text-align: center;
-    box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+// 10 FPS Game Loop
+setInterval(function() {
+    if (globalGPS > 0 && !mpActive) {
+        goals += (globalGPS / 10);
+        refreshSoloDisplay();
+    }
+}, 100);
+
+// --- Multiplayer Mode Engine Logic ---
+function setupMultiplayerGating() {
+    document.getElementById('mp-gate-overlay').style.display = 'flex';
+    // Calculate total upgrade counts across your current club infrastructure
+    let totalUpgrades = 0;
+    Object.keys(catalog).forEach(id => { totalUpgrades += catalog[id].qty; });
+    
+    // Every upgrade you own adds extra clicking strength to the match
+    document.getElementById('mp-bonus-val').textContent = totalUpgrades;
+    document.getElementById('mp-clock').textContent = "05:00";
+    mpScoreA = 0;
+    mpScoreB = 0;
+    document.getElementById('score-team-a').textContent = "0";
+    document.getElementById('score-team-b').textContent = "0";
 }
 
-.hidden {
-    display: none !important;
+document.getElementById('btn-start-derby').onclick = function() {
+    document.getElementById('mp-gate-overlay').style.display = 'none';
+    runMultiplayerMatch();
+};
+
+function runMultiplayerMatch() {
+    mpActive = true;
+    mpTimerVal = 300; 
+    let totalUpgrades = 0;
+    Object.keys(catalog).forEach(id => { totalUpgrades += catalog[id].qty; });
+    let powerPerClick = 1 + totalUpgrades;
+
+    // Direct Tapping Listeners
+    document.getElementById('target-player-a').onclick = function() {
+        if (!mpActive) return;
+        mpScoreA += powerPerClick;
+        document.getElementById('score-team-a').textContent = mpScoreA;
+    };
+
+    document.getElementById('target-player-b').onclick = function() {
+        if (!mpActive) return;
+        mpScoreB += powerPerClick;
+        document.getElementById('score-team-b').textContent = mpScoreB;
+    };
+
+    // Countdown Clock Loop
+    mpClockInterval = setInterval(function() {
+        mpTimerVal--;
+        
+        let minutes = Math.floor(mpTimerVal / 60);
+        let seconds = mpTimerVal % 60;
+        document.getElementById('mp-clock').textContent = 
+            (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+
+        if (mpTimerVal <= 0) {
+            endMultiplayerMatch();
+        }
+    }, 1000);
 }
 
-.badge {
-    background: rgba(0, 255, 102, 0.1);
-    border: 1px solid rgba(0, 255, 102, 0.3);
-    color: var(--neon-green);
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 100px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    margin-bottom: 16px;
+function endMultiplayerMatch() {
+    cleanUpMultiplayerEngine();
+    let winner = "It's a Draw!";
+    if (mpScoreA > mpScoreB) winner = "Team A Wins the Derby!";
+    if (mpScoreB > mpScoreA) winner = "Team B Wins the Derby!";
+    alert("Match Over!\n\n" + winner + "\n\nTeam A: " + mpScoreA + " goals\nTeam B: " + mpScoreB + " goals");
+    setupMultiplayerGating();
 }
 
-h1 {
-    font-size: 2.8rem;
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    margin-bottom: 12px;
-    background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+function cleanUpMultiplayerEngine() {
+    mpActive = false;
+    if (mpClockInterval) clearInterval(mpClockInterval);
+    document.getElementById('target-player-a').onclick = null;
+    document.getElementById('target-player-b').onclick = null;
 }
 
-p {
-    color: #a1a1a6;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin-bottom: 40px;
+// --- Browser Engine Auto-Save System ---
+function writeStorage() {
+    if (mpActive) return; // Prevent overwriting state fields during active matches
+    const bundle = {
+        savedGoals: goals,
+        inventory: {}
+    };
+    Object.keys(catalog).forEach(id => {
+        bundle.inventory[id] = catalog[id].qty;
+    });
+    localStorage.setItem('AFL_PRO_CLICKER_SAVE', JSON.stringify(bundle));
+    
+    const indicator = document.getElementById('save-status');
+    indicator.textContent = "Progress Synced ✅";
+    setTimeout(() => { indicator.textContent = "Progress securely syncing..."; }, 1500);
 }
 
-/* Apple Fluid Liquid Glass Buttons */
-.glass-btn {
-    display: block;
-    width: 100%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.15) 50%, rgba(255,255,255,0.03) 100%);
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 16px;
-    color: white;
-    font-size: 1.05rem;
-    font-weight: 600;
-    padding: 16px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.2);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
+function readStorage() {
+    const payload = localStorage.getItem('AFL_PRO_CLICKER_SAVE');
+    if (payload) {
+        const package = JSON.parse(payload);
+        goals = package.savedGoals || 0;
+        if (package.inventory) {
+            Object.keys(package.inventory).forEach(id => {
+                if (catalog[id]) {
+                    catalog[id].qty = package.inventory[id] || 0;
+                    catalog[id].currentCost = Math.floor(catalog[id].baseCost * Math.pow(1.15, catalog[id].qty));
+                }
+            });
+        }
+        recalculateGPS();
+        refreshSoloDisplay();
+    }
 }
 
-.glass-btn:hover:not([disabled]) {
-    background-color: rgba(255, 255, 255, 0.15);
-    transform: translateY(-1px);
-}
+// Trigger Auto-Save every 5 seconds
+setInterval(writeStorage, 5000);
 
-.glass-btn:active:not([disabled]) {
-    transform: scale(0.98) translateY(1px);
-    background-color: rgba(255, 255, 255, 0.04);
-}
-
-.start-btn {
-    background-color: var(--apple-blue);
-    border-color: rgba(0, 113, 227, 0.4);
-    border-top-color: rgba(255, 255, 255, 0.4);
-}
-
-/* Dashboard Panel */
-.hud {
-    margin-bottom: 24px;
-    padding: 18px;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 18px;
-}
-
-.score-label {
-    font-size: 0.75rem;
-    color: #a1a1a6;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 600;
-}
-
-.score-value {
-    font-size: 3.6rem;
-    font-weight: 800;
-    letter-spacing: -2px;
-    line-height: 1;
-    margin: 6px 0;
-}
-
-.gps-value {
-    font-size: 0.9rem;
-    color: var(--neon-green);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
-
-/* Hyper-Realistic 3D Shaded Vector Football */
-.ball-zone {
-    padding: 25px 0;
-    display: flex;
-    justify-content: center;
-}
-
-.football {
-    width: 190px;
-    height: 122px;
-    background: radial-gradient(circle at 35% 30%, #e53935 0%, #b71c1c 45%, #7f0000 80%, #400000 100%);
-    border-radius: 50% / 50%;
-    position: relative;
-    cursor: pointer;
-    box-shadow: 0 25px 50px rgba(0,0,0,0.6), 
-                inset 0 4px 15px rgba(255,255,255,0.35),
-                inset -15px -15px 30px rgba(0,0,0,0.6);
-    transform: rotate(-15deg);
-    transition: transform 0.05s ease;
-}
-
-.football::before {
-    content: '';
-    position: absolute;
-    top: 50%; left: 15%; right: 15%;
-    height: 2px;
-    background-color: rgba(0,0,0,0.3);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    transform: translateY(-50%);
-}
-
-.football::after {
-    content: '';
-    position: absolute;
-    top: 42%; left: 30%; width: 40%; height: 16px;
-    background: repeating-linear-gradient(90deg, 
-        #ffffff, #ffffff 6px, 
-        transparent 6px, transparent 16px);
-    border-top: 3px solid #ffffff;
-    border-bottom: 3px solid #ffffff;
-    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
-}
-
-.football:active {
-    transform: scale(0.94) rotate(-15deg);
-}
-
-/* Shop Row Layout */
-.shop {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.shop-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-align: left;
-    padding: 14px 18px;
-}
-
-.shop-row:disabled {
-    opacity: 0.25;
-    cursor: not-allowed;
-    transform: none !important;
-    box-shadow: none !important;
-}
-
-.item-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.item-name {
-    font-weight: 600;
-    font-size: 0.95rem;
-}
-
-.item-desc {
-    font-size: 0.75rem;
-    color: #a1a1a6;
-    margin-top: 2px;
-}
-
-.item-cost {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--gold);
-}
-
-.save-toast {
-    font-size: 0.75rem;
-    color: #a1a1a6;
-    margin-top: 18px;
-    letter-spacing: 0.5px;
-}
+// App Initializations Run
+readStorage();
+refreshSoloDisplay();
