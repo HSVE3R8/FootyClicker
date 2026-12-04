@@ -3,392 +3,363 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AFL Footy Clicker - Ultra Modern</title>
+    <title>Modern AFL Footy Clicker</title>
     <style>
         :root {
-            --bg-dark: #0a0f0d;
+            --bg-black: #050505;
+            --card-gray: #121212;
+            --border-gray: #222222;
             --neon-green: #00ff66;
-            --accent-blue: #0071e3;
-            --card-bg: rgba(20, 28, 24, 0.45);
-            --border-glow: rgba(0, 255, 102, 0.15);
-            --text-muted: #86868b;
+            --text-white: #ffffff;
+            --text-muted: #888888;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-            -webkit-user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             user-select: none;
         }
 
         body {
-            background-color: var(--bg-dark);
-            background-image: 
-                radial-gradient(circle at 50% 30%, rgba(0, 113, 227, 0.15) 0%, transparent 60%),
-                radial-gradient(circle at 50% 80%, rgba(0, 255, 102, 0.08) 0%, transparent 50%);
-            color: #ffffff;
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        /* Modern Onboarding/Game Shell */
-        .window-frame {
-            position: relative;
-            width: 100%;
-            max-width: 440px;
-            height: 92vh;
-            max-height: 800px;
-            background: rgba(10, 15, 13, 0.7);
-            backdrop-filter: blur(40px);
-            -webkit-backdrop-filter: blur(40px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 32px;
-            padding: 30px 24px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
-        }
-
-        .screen {
-            position: absolute;
-            top: 30px; left: 24px; right: 24px; bottom: 30px;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-        }
-
-        .screen.hidden {
-            opacity: 0;
-            transform: scale(0.96) translateY(10px);
-            pointer-events: none;
-        }
-
-        /* Screen 1: Welcome */
-        .welcome-screen {
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
-
-        .hero-badge {
-            background: rgba(0, 255, 102, 0.1);
-            border: 1px solid rgba(0, 255, 102, 0.3);
-            color: var(--neon-green);
-            padding: 6px 14px;
-            border-radius: 100px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 24px;
-        }
-
-        h1 {
-            font-size: 3rem;
-            font-weight: 800;
-            letter-spacing: -1.5px;
-            line-height: 1.1;
-            margin-bottom: 14px;
-            background: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .welcome-screen p {
-            color: var(--text-muted);
-            font-size: 1rem;
-            line-height: 1.5;
-            max-width: 320px;
-            margin-bottom: 48px;
-        }
-
-        /* Modern Premium Action Button */
-        .btn-action {
-            width: 100%;
-            background: #ffffff;
-            color: #000000;
-            border: none;
-            border-radius: 16px;
-            padding: 18px;
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: -0.2px;
-            cursor: pointer;
-            box-shadow: 0 4px 20px rgba(255,255,255,0.15);
-            transition: all 0.2s ease;
-        }
-
-        .btn-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(255,255,255,0.3);
-        }
-
-        .btn-action:active {
-            transform: translateY(1px);
-        }
-
-        /* Screen 2: Active Dashboard */
-        .game-screen {
-            justify-content: space-between;
-        }
-
-        .dashboard-header {
-            text-align: center;
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.05);
             padding: 20px;
-            border-radius: 20px;
         }
 
-        .score-label {
-            font-size: 0.8rem;
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--card-gray);
+            border: 1px solid var(--border-gray);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* Screen States */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Typography & Layout */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        p {
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-bottom: 32px;
+        }
+
+        /* Hyper-Modern Minimalist Buttons */
+        .btn-modern {
+            display: block;
+            width: 100%;
+            background-color: var(--text-white);
+            color: var(--bg-black);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.2s ease;
+        }
+
+        .btn-modern:active {
+            transform: scale(0.98);
+        }
+
+        /* Dashboard Items */
+        .hud {
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-gray);
+            border-radius: 16px;
         }
 
         .score-value {
-            font-size: 3.8rem;
+            font-size: 3.5rem;
             font-weight: 800;
             letter-spacing: -2px;
-            color: #ffffff;
             line-height: 1;
-            margin: 8px 0;
+            margin-bottom: 4px;
         }
 
-        .rate-value {
+        .gps-value {
             font-size: 0.9rem;
             color: var(--neon-green);
             font-weight: 600;
         }
 
-        /* Minimalist Modern Vector Football */
-        .interactive-zone {
-            flex-grow: 1;
+        /* The Football */
+        .ball-zone {
+            padding: 30px 0;
             display: flex;
-            align-items: center;
             justify-content: center;
         }
 
-        .modern-footy {
+        .football {
+            width: 180px;
+            height: 115px;
+            background-color: #8b0000;
+            border-radius: 50% / 50%;
             position: relative;
-            width: 220px;
-            height: 140px;
-            background: #9e2a2b;
-            border-radius: 160px / 100px;
-            box-shadow: 
-                0 30px 70px rgba(0,0,0,0.7),
-                inset 0 2px 10px rgba(255,255,255,0.2),
-                inset -20px -20px 40px rgba(0,0,0,0.6);
             cursor: pointer;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5), inset -15px -15px 30px rgba(0,0,0,0.4);
             transform: rotate(-15deg);
             transition: transform 0.05s ease;
         }
 
-        /* Modern clean crisp white stripe laces */
-        .modern-footy::before {
+        /* Modern Laces Line */
+        .football::before {
             content: '';
             position: absolute;
-            top: 50%; left: 25%; right: 25%;
-            height: 4px;
-            background: #ffffff;
+            top: 50%; left: 20%; right: 20%;
+            height: 3px;
+            background-color: var(--text-white);
             transform: translateY(-50%);
-            border-radius: 2px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            opacity: 0.3;
         }
 
-        .modern-footy::after {
-            content: '';
+        /* Modern Laces Stitching */
+        .football::after {
+            content: '|||||||';
             position: absolute;
-            top: 30%; left: 48%;
-            width: 4px; height: 40%;
-            background: #ffffff;
-            transform: translateX(-50%);
-            box-shadow: 
-                -25px 0 0 #ffffff, -13px 0 0 #ffffff,
-                13px 0 0 #ffffff, 25px 0 0 #ffffff;
+            top: 35%; left: 0; right: 0;
+            text-align: center;
+            color: var(--text-white);
+            font-size: 1.2rem;
+            letter-spacing: 4px;
         }
 
-        .modern-footy:active {
+        .football:active {
             transform: scale(0.95) rotate(-15deg);
         }
 
-        /* Modern Row-Based Item Shop */
-        .shop-panel {
+        /* Upgrade List */
+        .shop {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .shop-row {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            padding: 14px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255,255,255,0.06);
-            color: #ffffff;
+            background-color: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-gray);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: var(--text-white);
             cursor: pointer;
-            transition: all 0.2s ease;
+            text-align: left;
+            transition: background-color 0.2s ease;
         }
 
         .shop-row:hover:not([disabled]) {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(0, 255, 102, 0.3);
-            box-shadow: 0 0 15px var(--border-glow);
+            background-color: rgba(255,255,255,0.05);
+            border-color: var(--neon-green);
         }
 
         .shop-row:disabled {
-            opacity: 0.25;
+            opacity: 0.3;
             cursor: not-allowed;
         }
 
-        .row-left {
-            text-align: left;
-        }
-
-        .row-title {
-            font-size: 0.95rem;
+        .item-name {
             font-weight: 600;
+            font-size: 0.95rem;
             display: block;
         }
 
-        .row-subtitle {
+        .item-desc {
             font-size: 0.75rem;
             color: var(--text-muted);
-            margin-top: 2px;
         }
 
-        .row-cost {
+        .item-cost {
             font-size: 0.9rem;
             font-weight: 700;
             color: var(--neon-green);
+        }
+
+        .save-toast {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 15px;
         }
     </style>
 </head>
 <body>
 
-    <div class="window-frame">
+    <div class="container">
         
-        <!-- Screen 1: Welcome Layer -->
-        <div class="screen welcome-screen" id="welcome-layer">
-            <div class="hero-badge">AFL Season 2027</div>
-            <h1>Footy<br>Clicker</h1>
-            <p>Tap the Sherrin, build club assets, and draft elite players into your modern scoring dynasty.</p>
-            <button class="btn-action" id="btn-start">Get Started</button>
+        <!-- Welcome Screen -->
+        <div id="welcome-screen">
+            <h1>Footy Clicker</h1>
+            <p>Tap the ball, unlock star club staff, and build a massive AFL scoring legacy.</p>
+            <button class="btn-modern" id="start-btn">Get Started</button>
         </div>
 
-        <!-- Screen 2: Game Dashboard Layer -->
-        <div class="screen game-screen hidden" id="game-layer">
+        <!-- Main Game Screen -->
+        <div id="game-screen" class="hidden">
+            <div class="hud">
+                <div class="score-value" id="ui-score">0</div>
+                <div class="gps-value">⚡ <span id="ui-gps">0.0</span> goals / sec</div>
+            </div>
+
+            <div class="ball-zone">
+                <div class="football" id="click-ball"></div>
+            </div>
+
+            <div class="shop">
+                <button class="shop-row" id="tier-1" disabled>
+                    <div>
+                        <span class="item-name">Subbed Player (<span id="qty-1">0</span>)</span>
+                        <span class="item-desc">+0.1 goals/sec</span>
+                    </div>
+                    <span class="item-cost"><span id="cost-1">15</span> gls</span>
+                </button>
+
+                <button class="shop-row" id="tier-2" disabled>
+                    <div>
+                        <span class="item-name">Midfield Coach (<span id="qty-2">0</span>)</span>
+                        <span class="item-desc">+1.0 goals/sec</span>
+                    </div>
+                    <span class="item-cost"><span id="cost-2">100</span> gls</span>
+                </button>
+
+                <button class="shop-row" id="tier-3" disabled>
+                    <div>
+                        <span class="item-name">Brownlow Medalist (<span id="qty-3">0</span>)</span>
+                        <span class="item-desc">+8.0 goals/sec</span>
+                    </div>
+                    <span class="item-cost"><span id="cost-3">1100</span> gls</span>
+                </button>
+            </div>
             
-            <div class="dashboard-header">
-                <div class="score-label">Goals Scored</div>
-                <div class="score-value" id="stat-score">0</div>
-                <div class="rate-value">⚡ <span id="stat-gps">0.0</span> goals / sec</div>
-            </div>
+            <div class="save-toast" id="save-status">Progress auto-saves into browser</div>
+        </div>
 
-            <div class="interactive-zone">
-                <div class="modern-footy" id="ball-clicker"></div>
-            </div>
+    </div>
 
-            <div class="shop-panel">
-                <!-- Asset 1 -->
-                <button class="shop-row" id="up-1" disabled>
-                    <div class="row-left">
-                        <span class="row-title">Subbed On Player (<span id="qty-1">0</span>)</span>
-                        <span class="row-subtitle">+0.1 goals/sec</span>
-                    </div>
-                    <span class="row-cost"><span id="cost-1">15</span> gls</span>
-                </button>
+    <script>
+        // Core Game Variables
+        let goals = 0;
+        let gps = 0;
 
-                <!-- Asset 2 -->
-                <button class="shop-row" id="up-2" disabled>
-                    <div class="row-left">
-                        <span class="row-title">Midfield Coach (<span id="qty-2">0</span>)</span>
-                        <span class="row-subtitle">+1.0 goals/sec</span>
-                    </div>
-                    <span class="row-cost"><span id="cost-2">100</span> gls</span>
-                </button>
+        const upgrades = {
+            t1: { cost: 15, base: 15, yield: 0.1, qty: 0, btn: 'tier-1', txtCost: 'cost-1', txtQty: 'qty-1' },
+            t2: { cost: 100, base: 100, yield: 1.0, qty: 0, btn: 'tier-2', txtCost: 'cost-2', txtQty: 'qty-2' },
+            t3: { cost: 1100, base: 1100, yield: 8.0, qty: 0, btn: 'tier-3', txtCost: 'cost-3', txtQty: 'qty-3' }
+        };
 
-                <!-- Asset 3 -->
-Brownlow Medalist (0)
-+8.0 goals/sec
+        // Navigation Navigation Screen Swap
+        document.getElementById('start-btn').addEventListener('click', function() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+        });
 
-1100 gls
+        // Click Action
+        document.getElementById('click-ball').addEventListener('click', function() {
+            goals += 1;
+            updateInterface();
+        });
 
- 
- 
-let score = 0;
-let globalGPS = 0;
-const catalog = {
-tier1: { currentCost: 15, baseCost: 15, yield: 0.1, qty: 0, domBtn: 'up-1', domCost: 'cost-1', domQty: 'qty-1' },
-tier2: { currentCost: 100, baseCost: 100, yield: 1.0, qty: 0, domBtn: 'up-2', domCost: 'cost-2', domQty: 'qty-2' },
-tier3: { currentCost: 1100, baseCost: 1100, yield: 8.0, qty: 0, domBtn: 'up-3', domCost: 'cost-3', domQty: 'qty-3' }
-};
-// Screen Routing
-document.getElementById('btn-start').addEventListener('click', () => {
-document.getElementById('welcome-layer').classList.add('hidden');
-document.getElementById('game-layer').classList.remove('hidden');
-});
-// Click Handler
-document.getElementById('ball-clicker').addEventListener('click', () => {
-score += 1;
-refreshDisplay();
-});
-// Shop Initialization
-Object.keys(catalog).forEach(id => {
-const item = catalog[id];
-document.getElementById(item.domBtn).addEventListener('click', () => {
-if (score >= item.currentCost) {
-score -= item.currentCost;
-item.qty++;
-item.currentCost = Math.floor(item.baseCost * Math.pow(1.15, item.qty));
-recalculateGPS();
-refreshDisplay();
-}
-});
-});
-function recalculateGPS() {
-globalGPS = 0;
-Object.keys(catalog).forEach(id => {
-const item = catalog[id];
-globalGPS += item.qty * item.yield;
-});
-}
-function refreshDisplay() {
-document.getElementById('stat-score').textContent = Math.floor(score);
-document.getElementById('stat-gps').textContent = globalGPS.toFixed(1);
-Object.keys(catalog).forEach(id => {
-const item = catalog[id];
-document.getElementById(item.domCost).textContent = item.currentCost;
-document.getElementById(item.domQty).textContent = item.qty;
-const targetBtn = document.getElementById(item.domBtn);
-if (score >= item.currentCost) {
-targetBtn.removeAttribute('disabled');
-} else {
-targetBtn.setAttribute('disabled', 'true');
-}
-});
-}
-// Processing Loop (10 ticks per second)
-setInterval(() => {
-if (globalGPS > 0) {
-score += (globalGPS / 10);
-refreshDisplay();
+        // Shop Purchase Handling Setup
+        Object.keys(upgrades).forEach(id => {
+            const up = upgrades[id];
+            document.getElementById(up.btn).addEventListener('click', function() {
+                if (goals >= up.cost) {
+                    goals -= up.cost;
+                    up.qty++;
+                    up.cost = Math.floor(up.base * Math.pow(1.15, up.qty));
+                    calculateGPS();
+                    updateInterface();
+                }
+            });
+        });
+
+        function calculateGPS() {
+            gps = 0;
+            Object.keys(upgrades).forEach(id => {
+                const up = upgrades[id];
+                gps += up.qty * up.yield;
+            });
+        }
+
+        function updateInterface() {
+            document.getElementById('ui-score').textContent = Math.floor(goals);
+            document.getElementById('ui-gps').textContent = gps.toFixed(1);
+
+            Object.keys(upgrades).forEach(id => {
+                const up = upgrades[id];
+                document.getElementById(up.txtCost).textContent = up.cost;
+                document.getElementById(up.txtQty).textContent = up.qty;
+
+                const element = document.getElementById(up.btn);
+                if (goals >= up.cost) {
+                    element.removeAttribute('disabled');
+                } else {
+                    element.setAttribute('disabled', 'true');
+                }
+            });
+        }
+// Automatic Idle Engine Loop (10 frames per second tracking)
+setInterval(function() {
+if (gps > 0) {
+goals += (gps / 10);
+updateInterface();
 }
 }, 100);
-refreshDisplay();
-
-
+// Local Browser Auto-Save Engine
+function saveGameData() {
+const payload = {
+goals: goals,
+t1_qty: upgrades.t1.qty,
+t2_qty: upgrades.t2.qty,
+t3_qty: upgrades.t3.qty
+};
+localStorage.setItem('AFLClickerSave_v1', JSON.stringify(payload));
+const badge = document.getElementById('save-status');
+badge.textContent = "Progress Saved!";
+setTimeout(() => { badge.textContent = "Progress auto-saves into browser"; }, 1500);
+}
+function loadGameData() {
+const raw = localStorage.getItem('AFLClickerSave_v1');
+if (raw) {
+const data = JSON.parse(raw);
+goals = data.goals || 0;
+upgrades.t1.qty = data.t1_qty || 0;
+upgrades.t2.qty = data.t2_qty || 0;
+upgrades.t3.qty = data.t3_qty || 0;
+// Scaled Costs Restoration
+Object.keys(upgrades).forEach(id => {
+const up = upgrades[id];
+up.cost = Math.floor(up.base * Math.pow(1.15, up.qty));
+});
+calculateGPS();
+updateInterface();
+}
+}
+// Auto Save Interval Set to 5 Seconds
+setInterval(saveGameData, 5000);
+// Run On Initial Start Load Up
+loadGameData();
+updateInterface();
